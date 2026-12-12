@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Basic Meta -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="DayList is a calm, focused place to organize your daily tasks.">
+    <!-- Page Information -->
+    <title>DayList — Organize your day</title>
+    <meta name="theme-color" content="#f5f5f2">
+    <!-- Theme Initialization -->
+    <script>
+        (function () {
+            try {
+                let theme =
+                    localStorage.getItem("daylist-theme") ||
+                    localStorage.getItem("taskflow-theme");
+                if (!theme) {
+                    theme = matchMedia("(prefers-color-scheme: dark)").matches
+                        ? "dark"
+                        : "light";
+                }
+                document.documentElement.dataset.theme = theme;
+            } catch (error) {}
+        })();
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Manrope:wght@600;700&display=swap" rel="stylesheet">
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- ==================== HEADER ==================== -->
+    <header class="site-header" id="site-header">
+        <div class="header-inner">
+            <!-- Logo -->
+            <a class="brand" href="#" aria-label="DayList home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M3.5 12.8l3.6 3.6L14 8.6"/>
+                        <path d="M10.6 16.2l.6.6L20.5 8.4"/>
+                    </svg>
+                </span>
+                <span>DayList</span>
+            </a>
+            <!-- Navigation -->
+            <nav class="main-nav" aria-label="Main navigation">
+                <span class="nav-indicator" aria-hidden="true"></span>
+                <a class="nav-link active" href="#tasks" data-view="tasks" aria-current="page">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M9.5 6H20M9.5 12H20M9.5 18H20M4 6l1.2 1.2L7.6 4.8M4 12l1.2 1.2 2.4-2.4M4 18l1.2 1.2 2.4-2.4"/>
+                    </svg>
+                    <span>My tasks</span>
+                </a>
+                <a class="nav-link" href="#focus" data-view="focus">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"/>
+                        <circle cx="12" cy="12" r="4.5"/>
+                        <path d="M12 12h.01"/>
+                    </svg>
+                    <span>Focus</span>
+                    <span class="nav-badge" id="nav-badge" title="Tasks left" hidden>0</span>
+                </a>
+            </nav>
+            <!-- Header Actions -->
+            <div class="header-actions">
+                <!-- Add Task Button -->
+                <button class="header-add" id="header-add-button" type="button" aria-label="Add task">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M10 4v12M4 10h12"/>
+                    </svg>
+                    <span>New task</span>
+                    <kbd aria-hidden="true">N</kbd>
+                </button>
+                <!-- Theme Toggle -->
+                <button class="icon-button theme-toggle" type="button" aria-label="Switch to dark mode" title="Toggle theme">
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/>
+                    </svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M20.4 14.6A8.5 8.5 0 0 1 9.4 3.6 8.5 8.5 0 1 0 20.4 14.6Z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="app-shell" id="tasks">
+        <!-- Page Introduction -->
+        <section class="intro" aria-labelledby="page-title">
+            <div>
+                <p class="eyebrow">Stay organized, stay focused.</p>
+                <h1 id="page-title">My Tasks</h1>
+                <p class="intro-copy">A calm space for everything you want to accomplish today.</p>
+            </div>
+            <!-- Introduction Actions -->
+            <div class="intro-actions">
+                <div class="task-stat" aria-live="polite">
+                    <strong id="task-count">0</strong>
+                    <span>tasks left</span>
+                </div>
+                <button class="primary-button" id="show-form-button" type="button" title="Add task (N)">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M10 4v12M4 10h12"/>
+                    </svg>
+                    Add task
+                </button>
+            </div>
+        </section>
+        <!-- ==================== TASK FORM ==================== -->
+        <section class="task-form-wrap" id="task-form-wrap" aria-label="Add a new task" hidden>
+            <form id="task-form" novalidate>
+                <!-- Form Heading -->
+                <div class="form-heading">
+                    <div>
+                        <h2 id="form-title">Create a new task</h2>
+                        <p>What would you like to get done?</p>
+                    </div>
+                    <!-- Close Form Button -->
+                    <button class="icon-button" id="close-form-button" type="button" aria-label="Close task form">
+                        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                            <path d="m5 5 10 10M15 5 5 15"/>
+                        </svg>
+                    </button>
+                </div>
+                <!-- Hidden Edit ID -->
+                <input id="edit-id" type="hidden">
+                <!-- Task Title -->
+                <div class="label-row">
+                    <label for="task-title">Task title</label>
+                    <span class="char-count" id="title-count" aria-hidden="true">0/80</span>
+                </div>
+                <input
+                    id="task-title"
+                    name="title"
+                    type="text"
+                    maxlength="80"
+                    placeholder="e.g. Finalize project proposal"
+                    autocomplete="off"
+                    aria-describedby="title-error"
+                    required
+                >
+                <!-- Title Validation Error -->
+                <p class="field-error" id="title-error" role="alert" hidden>
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <circle cx="10" cy="10" r="7.5"/>
+                        <path d="M10 6.3v4.4M10 13.6v.1"/>
+                    </svg>
+                    <span>Please give your task a title.</span>
+                </p>
+                <!-- Task Description -->
+                <div class="label-row">
+                    <label for="task-description">Description <span>(optional)</span></label>
+                </div>
+                <textarea
+                    id="task-description"
+                    name="description"
+                    rows="2"
+                    maxlength="180"
+                    placeholder="Add a few helpful details"
+                ></textarea>
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <button class="secondary-button" id="cancel-form-button" type="button">Cancel</button>
+                    <button class="primary-button" id="submit-task-button" type="submit">Add task</button>
+                </div>
+            </form>
+        </section>
+        <!-- ==================== TASK WORKSPACE ==================== -->
+        <section class="workspace" id="focus" aria-label="Task workspace">
+            <!-- Toolbar -->
+            <div class="toolbar">
+                <!-- Task Filters -->
+                <div class="filters" role="tablist" aria-label="Filter tasks">
+                    <button class="filter-button active" type="button" data-filter="all" role="tab" aria-selected="true">
+                        All <span id="all-count">0</span>
+                    </button>
+                    <button class="filter-button" type="button" data-filter="active" role="tab" aria-selected="false">
+                        Active <span id="active-count">0</span>
+                    </button>
+                    <button class="filter-button" type="button" data-filter="completed" role="tab" aria-selected="false">
+                        Completed <span id="completed-count">0</span>
+                    </button>
+                </div>
+                <!-- Search Tasks -->
+                <label class="search-box">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <circle cx="8.7" cy="8.7" r="5.2"/>
+                        <path d="m12.6 12.6 3.7 3.7"/>
+                    </svg>
+                    <span class="sr-only">Search tasks</span>
+                    <input id="search-input" type="search" placeholder="Search tasks" autocomplete="off">
+                </label>
+            </div>
+            <!-- Task Progress -->
+            <div
+                class="progress"
+                id="progress"
+                role="progressbar"
+                aria-label="Completed tasks"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+            >
+                <span id="progress-bar"></span>
+            </div>
+            <!-- Task List Header -->
+            <div class="list-meta">
+                <h2 id="list-heading">All tasks</h2>
+                <div class="list-meta-right">
+                    <span id="progress-label"></span>
+                    <span id="list-summary">0 tasks</span>
+                    <!-- Clear Completed Tasks -->
+                    <button class="text-button" id="clear-completed-button" type="button" hidden>Clear completed</button>
+                </div>
+            </div>
+            <!-- Tasks List -->
+            <ul class="task-list" id="task-list" aria-labelledby="list-heading"></ul>
+            <!-- Empty State -->
+            <div class="empty-state" id="empty-state" hidden>
+                <!-- Empty State Icon -->
+                <div class="empty-icon" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none">
+                        <path d="M9 6.5h14a2.5 2.5 0 0 1 2.5 2.5v14a2.5 2.5 0 0 1-2.5 2.5H9A2.5 2.5 0 0 1 6.5 23V9A2.5 2.5 0 0 1 9 6.5Z"/>
+                        <path d="m11.5 16 3 3 6.5-7"/>
+                    </svg>
+                </div>
+                <!-- Empty State Content -->
+                <h3 id="empty-title">Your day is wide open</h3>
+                <p id="empty-copy">Add your first task and turn your plans into progress.</p>
+                <!-- Empty State Action -->
+                <button class="empty-action" id="empty-add-button" type="button">Create a task</button>
+            </div>
+        </section>
+    </main>
+    <!-- ==================== FOOTER ==================== -->
+    <footer>
+        <span>DayList</span>
+        <p>Small steps, meaningful progress.</p>
+    </footer>
+    <!-- ==================== TASK TEMPLATE ==================== -->
+    <template id="task-template">
+        <li class="task-item">
+            <!-- Task Checkbox -->
+            <label class="check-wrap">
+                <input class="task-check" type="checkbox">
+                <span class="custom-check">
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="m4 8.2 2.5 2.5L12 5.5"/>
+                    </svg>
+                </span>
+                <span class="sr-only">Mark task complete</span>
+            </label>
+            <!-- Task Content -->
+            <div class="task-content">
+                <p class="task-title"></p>
+                <p class="task-description"></p>
+                <!-- Task Date -->
+                <div class="task-date">
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <rect x="2.5" y="3.5" width="11" height="10" rx="2"/>
+                        <path d="M5 2v3M11 2v3M2.5 6.5h11"/>
+                    </svg>
+                    <span></span>
+                </div>
+            </div>
+            <!-- Task Actions -->
+            <div class="task-actions">
+                <!-- Edit Task -->
+                <button class="task-action edit-action" type="button" aria-label="Edit task">
+                    <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                        <path d="m11.6 3.4 3 3M4 14l1-3.7 7.5-7.5a1.4 1.4 0 0 1 2 0l.7.7a1.4 1.4 0 0 1 0 2L7.7 13 4 14Z"/>
+                    </svg>
+                </button>
+                <!-- Delete Task -->
+                <button class="task-action delete-action" type="button" aria-label="Delete task">
+                    <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                        <path d="M3.5 5.5h11M7 3.5h4M5.5 5.5l.5 9h6l.5-9M7.5 8v4M10.5 8v4"/>
+                    </svg>
+                </button>
+            </div>
+        </li>
+    </template>
+    <!-- ==================== NOTIFICATIONS ==================== -->
+    <div class="toast-region" id="toast-region" aria-label="Notifications"></div>
+    <!-- ==================== CONFIRMATION DIALOG ==================== -->
+    <dialog class="dialog" id="confirm-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-message">
+        <form class="dialog-body" method="dialog">
+            <!-- Dialog Icon -->
+            <div class="dialog-icon" id="dialog-icon" aria-hidden="true">
+                <svg viewBox="0 0 18 18" fill="none">
+                    <path d="M3.5 5.5h11M7 3.5h4M5.5 5.5l.5 9h6l.5-9M7.5 8v4M10.5 8v4"/>
+                </svg>
+            </div>
+            <!-- Dialog Content -->
+            <h2 id="dialog-title">Delete task?</h2>
+            <p id="dialog-message">This can’t be undone.</p>
+            <!-- Dialog Actions -->
+            <div class="dialog-actions">
+                <button class="secondary-button" type="submit" value="cancel" autofocus>Cancel</button>
+                <button class="danger-button" id="dialog-confirm" type="submit" value="confirm">Delete</button>
+            </div>
+        </form>
+    </dialog>
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script src="main.js" defer></script>
+</body>
+</html>
